@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -57,7 +57,7 @@
       <p class="lede">現行ap-authの自作認証をやめ、基盤の組み込み認証(Easy Auth)+Microsoft Entra IDへ委譲することを決定する。</p>
     </div>
     <div class="prose">
-      <p>状態: 決定済み<br>日付: 2026-07-05<br>関連: docs/project/02_requirements.md(前提P-7、US-07)、0001-select-hosting-pattern.md</p>
+      <p>状態: 決定済み<br>日付: 2026-07-05<br>関連: 02_要件定義.html(前提P-5、US-07)、0001_環境パターン選定.html</p>
 
       <h2>背景</h2>
       <p>現行構成では独立コンポーネントap-authがM365 SSO・トークン管理・OAuthのメール送信を担い、セッションとトークンはRedisに格納している。新基盤ではこの自作をやめて基盤機能へ委譲できるかが論点だった(ADR-0001の認証節)。前提は社内閉域網・M365テナント(Entra ID)の利用。</p>
@@ -70,7 +70,7 @@
       </ul>
 
       <h2>決定</h2>
-      <p>案3を採用する。認証はEasy Auth(App Serviceの組み込み認証)+Microsoft Entra IDで行い、認証コンポーネントは自作しない。要件定義の前提P-7に反映した。</p>
+      <p>案3を採用する。簡易的な認証はEasy Auth(App Serviceの組み込み認証)+Microsoft Entra IDで行い、アプリ固有の権限は各アプリ側で固有の仕組みを構築する。要件定義の前提P-5に反映した。</p>
 
       <h2>理由</h2>
       <ul>
@@ -146,7 +146,7 @@
       <a class="page-nav-item" href="0001_環境パターン選定.html"><span class="page-nav-dir">← 前</span><span class="page-nav-title">アプリ公開基盤の環境パターン選定</span><span class="page-nav-phase">02 ADR(設計判断)</span></a>
       <a class="page-nav-item page-nav-next" href="0003_テンプレート形式.html"><span class="page-nav-dir">次 →</span><span class="page-nav-title">テンプレートの記述形式(Bicep採用)</span><span class="page-nav-phase">02 ADR(設計判断)</span></a>
     </nav>
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="../index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="../index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">

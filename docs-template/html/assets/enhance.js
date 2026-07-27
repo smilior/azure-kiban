@@ -113,9 +113,42 @@
     });
     toc.appendChild(ul);
 
-    var hero = main.querySelector(".hero");
-    if (hero && hero.parentNode) hero.parentNode.insertBefore(toc, hero.nextSibling);
-    else prose.parentNode.insertBefore(toc, prose);
+    /* 右サイドの目次レール（.wrap の 3 カラム目）として配置。
+       .wrap が無い等の場合のみ従来どおり本文上部へフォールバックする。 */
+    var wrap = document.querySelector(".wrap");
+    if (wrap && main && main.parentNode === wrap) {
+      wrap.appendChild(toc);
+      document.body.classList.add("has-page-toc");
+    } else {
+      var hero = main.querySelector(".hero");
+      if (hero && hero.parentNode) hero.parentNode.insertBefore(toc, hero.nextSibling);
+      else prose.parentNode.insertBefore(toc, prose);
+      return;
+    }
+
+    /* スクロール追従：現在地の見出しに対応するリンクを強調する（軽量スクロールスパイ） */
+    var links = toc.querySelectorAll("a");
+    function syncActive() {
+      var activeId = hs[0].id, best = -Infinity;
+      each(hs, function (h2) {
+        var t = h2.getBoundingClientRect().top;
+        if (t <= 120 && t > best) { best = t; activeId = h2.id; }
+      });
+      each(links, function (a) {
+        a.classList.toggle("is-active", a.getAttribute("href") === "#" + activeId);
+      });
+    }
+    var ticking = false;
+    function schedule() {
+      if (ticking) return;
+      ticking = true;
+      (window.requestAnimationFrame || function (f) { f(); })(function () {
+        ticking = false; syncActive();
+      });
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    syncActive();
   });
 
   /* ---------- c. （例）行の淡色化 ---------- */

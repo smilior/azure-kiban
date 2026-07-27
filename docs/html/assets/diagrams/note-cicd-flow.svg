@@ -6,7 +6,7 @@
 </defs>
 <rect x="0" y="0" width="1160" height="540" fill="#ffffff"/>
 <text x="24" y="34" font-size="16" fill="#182635" text-anchor="start" font-weight="bold">閉域でのCI/CD — pushから公開までの流れ</text>
-<text x="24" y="53" font-size="11" fill="#5f6f80" text-anchor="start" font-weight="normal">すべての通信が「内→外」か「閉域内」で完結し、インバウンドの開放は存在しない(前提P-8)。</text>
+<text x="24" y="53" font-size="11" fill="#5f6f80" text-anchor="start" font-weight="normal">すべての通信が「内→外」か「閉域内」で完結し、インバウンドの開放は存在しない(前提P-6)。</text>
 <rect x="40" y="120" width="170" height="60" rx="8" fill="#ffffff" stroke="#9fb0c0" stroke-width="1.4"/>
 <text x="125.0" y="144" font-size="13" fill="#182635" text-anchor="middle" font-weight="bold">開発者</text>
 <text x="125.0" y="162" font-size="10.5" fill="#5f6f80" text-anchor="middle" font-weight="normal">社内NW・git push</text>

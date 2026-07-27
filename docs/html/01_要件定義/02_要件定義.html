@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -59,15 +59,13 @@
     <div class="prose">
 <h2>前提条件</h2>
 <ul>
-<li>基盤はAzure上の社内閉域網内に構築する。パブリックネットワークへの公開は行わない</li>
-<li>公開URLへのアクセスは社内プライベートネットワークからに限る</li>
-<li>デプロイはGit push起点の自動デプロイとする。手動デプロイは行わない</li>
-<li>基盤の各リソースはすべてプライベートネットワーク構成とし、社内の既存VNetに接続する</li>
-<li>カスタムドメインのSSL証明書はApp Service証明書を利用する</li>
-<li>本検証の成果物は基盤テンプレート2種(静的・動的)と現行VM運用との実測比較である。検証アプリ3本は評価用であり、保守しない</li>
-<li>認証は基盤の組み込み認証(Easy Auth)+Microsoft Entra IDを利用する。認証コンポーネントは自作しない(ADR-0002)</li>
-<li>閉域網(VNet)からGitHub.comへの外向きHTTPSは許可されている。インバウンドの開放はしない</li>
-<li>公開URLはアプリ別サブドメイン方式(環境の区別はハイフンで同一階層)とし、ワイルドカード証明書1枚で賄う。親ドメインの実名は本番展開時に確定する(文書上はexample表記)</li>
+<li id="p-1">基盤の全リソースは社内既存VNet上のプライベート構成とし、パブリックネットワークには公開しない。公開URLへのアクセスは社内プライベートネットワークからに限る</li>
+<li id="p-2">デプロイはGit push起点の自動デプロイとする。手動デプロイは行わない</li>
+<li id="p-3">カスタムドメインのSSL証明書はApp Service証明書を利用する</li>
+<li id="p-4">本検証の成果物は基盤テンプレート2種(静的・動的)と現行VM運用との実測比較である。検証アプリ3本は評価用であり、保守しない</li>
+<li id="p-5">簡易的な認証はEasy Authを利用し、アプリ固有の権限は各アプリ側で固有の仕組みを構築する(ADR-0002、<a href="../03_解説ノート/02_認可.html">認可ノート</a>)</li>
+<li id="p-6">閉域網(VNet)からGitHub.comへの外向きHTTPSは許可されている。インバウンドの開放はしない<a class="ref-icon" href="03_用語集.html#outbound-https" title="用語: 外向きHTTPS" aria-label="用語: 外向きHTTPS">i</a><a class="ref-icon" href="03_用語集.html#inbound" title="用語: インバウンド" aria-label="用語: インバウンド">i</a><a class="ref-icon ref-icon--doc" href="../03_解説ノート/03_CICD.html" title="閉域でのCI/CD" aria-label="閉域でのCI/CD">↗</a></li>
+<li id="p-7">公開URLはアプリ別サブドメイン方式(環境の区別はハイフンで同一階層)とし、ワイルドカード証明書1枚で賄う。親ドメインの実名は本番展開時に確定する(文書上はexample表記)</li>
 </ul>
 <h2>目指す体験(参考イメージ)</h2>
 <p>設計判断で迷ったときの方向付けに使う参考イメージ。ゴールや受け入れ判定の基準にはしない。本検証のゴールは、テンプレートからAzure上に環境一式を短時間で用意できることに置く。</p>
@@ -81,6 +79,7 @@
 <thead><tr><th scope="col">役割</th><th scope="col">主な業務</th><th scope="col">ITリテラシー</th><th scope="col">利用頻度</th><th scope="col">利用環境</th></tr></thead>
 <tbody>
 <tr><td>チーム開発者</td><td>AI駆動開発で作ったアプリのデプロイ・更新。検証中は起案者1名</td><td>Docker・Git・Azureを日常的に使う</td><td>週数回(検証期間中)</td><td>社用PC(Git・Azure CLI)</td></tr>
+<tr><td>AI駆動開発者</td><td>AI駆動開発で作り始めたアプリの公開・更新。将来、他拠点や他部門でも想定する利用者像</td><td>従来のアプリ開発は未経験。Gitの基本操作とテンプレートの手順に従った作業ができる程度</td><td>アプリを作ったとき随時</td><td>社用PC(Git・ブラウザ)</td></tr>
 <tr><td>基盤管理者</td><td>基盤テンプレートの整備、費用と稼働の記録。起案者が兼ねる</td><td>Azureのリソース管理と課金確認ができる</td><td>週数回</td><td>社用PC(Azureポータル・Azure CLI)</td></tr>
 <tr><td>アプリ利用者</td><td>公開された検証アプリをブラウザで使う。将来は最大500名程度</td><td>ばらつきが大きい。URLを開く以上の操作を求めない</td><td>検証中に随時</td><td>社内PC(ブラウザ、閉域網内)</td></tr>
 </tbody>
@@ -90,17 +89,17 @@
 <div class="tblwrap"><table>
 <thead><tr><th scope="col">ID</th><th scope="col">ストーリー</th><th scope="col">対象基盤</th><th scope="col">優先度</th><th scope="col">段階</th></tr></thead>
 <tbody>
-<tr><td>US-01</td><td>チーム開発者として、静的基盤のテンプレートから静的サイトを公開したい。VM上の初期構築なしで公開するため。</td><td>静的</td><td>高</td><td>第1段</td></tr>
-<tr><td>US-02</td><td>チーム開発者として、動的基盤のテンプレートからPythonアプリを公開したい。</td><td>動的</td><td>高</td><td>第1段</td></tr>
-<tr><td>US-03</td><td>チーム開発者として、動的基盤のテンプレートからNext.jsアプリを公開したい。</td><td>動的</td><td>高</td><td>第1段</td></tr>
-<tr><td>US-04</td><td>チーム開発者として、公開済みアプリの変更をGit pushだけで反映したい。更新のたびのVM作業をなくすため。</td><td>共通</td><td>高</td><td>第2段</td></tr>
-<tr><td>US-05</td><td>チーム開発者として、動的基盤のアプリからPostgreSQLを利用したい。現行構成のDB利用を代替できるか確かめるため。</td><td>動的</td><td>中</td><td>第1段</td></tr>
-<tr><td>US-06</td><td>基盤管理者として、新規公開1件の所要時間と2基盤の月額費用を実測し、現行VM運用と比較したい。本番展開の判断材料にするため。</td><td>共通</td><td>高</td><td>第1段</td></tr>
-<tr><td>US-07</td><td>アプリ利用者として、M365アカウントのSSOで公開されたアプリ・静的サイトにログインしたい。現行ap-authの認証を代替できるか確かめるため。SSOの要否はアプリ・サイト単位で選べること。</td><td>共通</td><td>高</td><td>第2段</td></tr>
-<tr><td>US-08</td><td>チーム開発者として、公開URLにカスタムドメインを割り当てたい。利用者に案内するURLを固定するため。</td><td>共通</td><td>中</td><td>第2段</td></tr>
-<tr><td>US-09</td><td>チーム開発者として、稼働中の動的基盤に2本目以降のアプリを追加公開したい。共有基盤(PostgreSQL・認証)を作り直さずにアプリを増やすため。</td><td>動的</td><td>高</td><td>第2段</td></tr>
-<tr><td>US-10</td><td>チーム開発者として、動的基盤のアプリからファイルを保存・取得したい。現行構成のファイル保存を代替できるか確かめるため。</td><td>動的</td><td>中</td><td>第2段</td></tr>
-<tr><td>US-11</td><td>チーム開発者として、アプリからメールを送信したい。現行ap-authのメール送信を代替できるか確かめるため。</td><td>動的</td><td>中</td><td>第2段</td></tr>
+<tr><td><a href="#us-01">US-01</a></td><td>チーム開発者として、静的基盤のテンプレートから静的サイトを公開したい。VM上の初期構築なしで公開するため。</td><td>静的</td><td>高</td><td>第1段</td>
+<tr><td><a href="#us-02">US-02</a></td><td>チーム開発者として、動的基盤のテンプレートからPythonアプリを公開したい。</td><td>動的</td><td>高</td><td>第1段</td>
+<tr><td><a href="#us-03">US-03</a></td><td>チーム開発者として、動的基盤のテンプレートからNext.jsアプリを公開したい。</td><td>動的</td><td>高</td><td>第1段</td>
+<tr><td><a href="#us-04">US-04</a></td><td>チーム開発者として、公開済みアプリの変更をGit pushだけで反映したい。更新のたびのVM作業をなくすため。</td><td>共通</td><td>高</td><td>第2段</td>
+<tr><td><a href="#us-05">US-05</a></td><td>チーム開発者として、動的基盤のアプリからPostgreSQLを利用したい。現行構成のDB利用を代替できるか確かめるため。</td><td>動的</td><td>中</td><td>第1段</td>
+<tr><td><a href="#us-06">US-06</a></td><td>基盤管理者として、新規公開1件の所要時間と2基盤の月額費用を実測し、現行VM運用と比較したい。本番展開の判断材料にするため。</td><td>共通</td><td>高</td><td>第1段</td>
+<tr><td><a href="#us-07">US-07</a></td><td>アプリ利用者として、M365アカウントのSSOで公開されたアプリ・静的サイトにログインしたい。現行ap-authの認証を代替できるか確かめるため。SSOの要否はアプリ・サイト単位で選べること。</td><td>共通</td><td>高</td><td>第2段</td>
+<tr><td><a href="#us-08">US-08</a></td><td>チーム開発者として、公開URLにカスタムドメインを割り当てたい。利用者に案内するURLを固定するため。</td><td>共通</td><td>中</td><td>第2段</td>
+<tr><td><a href="#us-09">US-09</a></td><td>チーム開発者として、稼働中の動的基盤に2本目以降のアプリを追加公開したい。共有基盤(PostgreSQL・認証)を作り直さずにアプリを増やすため。</td><td>動的</td><td>高</td><td>第2段</td>
+<tr><td><a href="#us-10">US-10</a></td><td>チーム開発者として、動的基盤のアプリからファイルを保存・取得したい。現行構成のファイル保存を代替できるか確かめるため。</td><td>動的</td><td>中</td><td>第2段</td>
+<tr><td><a href="#us-11">US-11</a></td><td>チーム開発者として、アプリからメールを送信したい。現行ap-authのメール送信を代替できるか確かめるため。</td><td>動的</td><td>中</td><td>第2段</td>
 </tbody>
 </table></div>
 <h2>検証マイルストーン</h2>
@@ -118,174 +117,180 @@
 <li>第1段の期間中に、現行VM運用側の比較値(新規公開1件の作業時間・月次保守時間・月額費用)を実測または見積もりで確定させる</li>
 </ul>
 <h2>各ストーリーの受け入れ条件</h2>
-<h3>US-01 の受け入れ条件</h3>
-<p><strong>US-01-S1: テンプレートから静的サイトを公開する</strong></p>
+<p>各シナリオは次の3行で書く。受け入れ確認ではこの3行を手順として使う。</p>
+<ul>
+<li><strong>Given</strong>(前提): 操作前の状態と用意物</li>
+<li><strong>When</strong>(操作): 利用者が行うこと</li>
+<li><strong>Then</strong>(結果): 合格とみなす観測結果</li>
+</ul>
+<h3 id="us-01">US-01 の受け入れ条件</h3>
+<p id="us-01-s1"><strong><a href="#us-01-s1">US-01-S1</a>: テンプレートから静的サイトを公開する</strong></p>
 <ul>
 <li>Given: 静的基盤のテンプレートと、静的サイトのソース一式を置いたGitリポジトリがある</li>
 <li>When: チーム開発者がテンプレートの手順に従いリポジトリへpushする</li>
 <li>Then: 自動デプロイが実行され、発行されたURLでトップページが表示される</li>
 </ul>
-<p><strong>US-01-S2: 不正な成果物のデプロイは失敗として報告される</strong></p>
+<p id="us-01-s2"><strong><a href="#us-01-s2">US-01-S2</a>: 不正な成果物のデプロイは失敗として報告される</strong></p>
 <ul>
 <li>Given: ビルドしても index.html が生成されないリポジトリがある</li>
 <li>When: チーム開発者がpushする</li>
 <li>Then: 自動デプロイが失敗として報告される</li>
 </ul>
-<h3>US-02 の受け入れ条件</h3>
-<p><strong>US-02-S1: テンプレートからPythonアプリを公開する</strong></p>
+<h3 id="us-02">US-02 の受け入れ条件</h3>
+<p id="us-02-s1"><strong><a href="#us-02-s1">US-02-S1</a>: テンプレートからPythonアプリを公開する</strong></p>
 <ul>
 <li>Given: 動的基盤のテンプレートと、ヘルスチェックAPIを持つPythonアプリのリポジトリがある</li>
 <li>When: チーム開発者がテンプレートの手順に従いpushする</li>
 <li>Then: 自動デプロイが実行され、発行されたURLでヘルスチェックAPIがHTTP 200を返す</li>
 </ul>
-<p><strong>US-02-S2: 起動に失敗したアプリのログを確認できる</strong></p>
+<p id="us-02-s2"><strong><a href="#us-02-s2">US-02-S2</a>: 起動に失敗したアプリのログを確認できる</strong></p>
 <ul>
 <li>Given: 起動時に例外で停止するPythonアプリのリポジトリがある</li>
 <li>When: チーム開発者がpushする</li>
 <li>Then: デプロイまたは起動の失敗が報告され、起動ログをAzure上で確認できる</li>
 </ul>
-<h3>US-03 の受け入れ条件</h3>
-<p><strong>US-03-S1: テンプレートからNext.jsアプリを公開する</strong></p>
+<h3 id="us-03">US-03 の受け入れ条件</h3>
+<p id="us-03-s1"><strong><a href="#us-03-s1">US-03-S1</a>: テンプレートからNext.jsアプリを公開する</strong></p>
 <ul>
 <li>Given: 動的基盤のテンプレートと、サーバー側レンダリングを使うNext.jsアプリのリポジトリがある</li>
 <li>When: チーム開発者がテンプレートの手順に従いpushする</li>
 <li>Then: 自動デプロイが実行され、発行されたURLでサーバー側レンダリングのページが表示される</li>
 </ul>
-<p><strong>US-03-S2: ビルドに失敗したデプロイは失敗として報告される</strong></p>
+<p id="us-03-s2"><strong><a href="#us-03-s2">US-03-S2</a>: ビルドに失敗したデプロイは失敗として報告される</strong></p>
 <ul>
 <li>Given: ビルドエラーを含むNext.jsアプリのリポジトリがある</li>
 <li>When: チーム開発者がpushする</li>
 <li>Then: 自動デプロイが失敗として報告され、ビルドログを確認できる</li>
 </ul>
-<h3>US-04 の受け入れ条件</h3>
-<p><strong>US-04-S1: 変更をpushだけで反映する</strong></p>
+<h3 id="us-04">US-04 の受け入れ条件</h3>
+<p id="us-04-s1"><strong><a href="#us-04-s1">US-04-S1</a>: 変更をpushだけで反映する</strong></p>
 <ul>
 <li>Given: US-02のPythonアプリが公開済みで、応答内容を変更したコードがある</li>
 <li>When: チーム開発者が変更をpushする</li>
 <li>Then: 自動デプロイが実行され、公開URLで変更後の応答が返る</li>
 </ul>
-<p><strong>US-04-S2: 更新の失敗が公開中のアプリを壊さない</strong></p>
+<p id="us-04-s2"><strong><a href="#us-04-s2">US-04-S2</a>: 更新の失敗が公開中のアプリを壊さない</strong></p>
 <ul>
 <li>Given: US-02のPythonアプリが公開済みで、起動に失敗するコードがある</li>
 <li>When: チーム開発者が変更をpushする</li>
 <li>Then: 自動デプロイの失敗が報告され、公開URLは更新前の内容で応答し続ける</li>
 </ul>
-<h3>US-05 の受け入れ条件</h3>
-<p><strong>US-05-S1: アプリからPostgreSQLへ読み書きする</strong></p>
+<h3 id="us-05">US-05 の受け入れ条件</h3>
+<p id="us-05-s1"><strong><a href="#us-05-s1">US-05-S1</a>: アプリからPostgreSQLへ読み書きする</strong></p>
 <ul>
 <li>Given: 動的基盤にPostgreSQLが用意され、Pythonアプリに接続情報が設定されている</li>
 <li>When: アプリがデータを1件書き込み、読み出すAPIを呼ぶ</li>
 <li>Then: 書き込んだデータと同じ内容が読み出される</li>
 </ul>
-<p><strong>US-05-S2: 誤った接続情報のエラーを確認できる</strong></p>
+<p id="us-05-s2"><strong><a href="#us-05-s2">US-05-S2</a>: 誤った接続情報のエラーを確認できる</strong></p>
 <ul>
 <li>Given: アプリのPostgreSQL接続情報が誤っている</li>
 <li>When: アプリが起動する</li>
 <li>Then: 接続エラーをログで確認できる</li>
 </ul>
-<h3>US-06 の受け入れ条件</h3>
-<p><strong>US-06-S1: 実測値で現行VM運用と比較する</strong></p>
+<h3 id="us-06">US-06 の受け入れ条件</h3>
+<p id="us-06-s1"><strong><a href="#us-06-s1">US-06-S1</a>: 実測値で現行VM運用と比較する</strong></p>
 <ul>
 <li>Given: 2基盤で検証アプリが公開済みで、公開作業の所要時間を記録している</li>
 <li>When: 基盤管理者が新規公開1件の所要時間と基盤ごとの月額費用をまとめる</li>
 <li>Then: 現行VM運用との比較表が作成でき、企画書の(仮)数字を実測値で置き換えられる</li>
 </ul>
-<p><strong>US-06-S2: 予算超過ペースを月次で検知する</strong></p>
+<p id="us-06-s2"><strong><a href="#us-06-s2">US-06-S2</a>: 予算超過ペースを月次で検知する</strong></p>
 <ul>
 <li>Given: 検証の予算枠が20万円(6か月)である</li>
 <li>When: 基盤管理者が月次でAzure利用料を確認する</li>
 <li>Then: 予算枠を超えるペースかどうかを判定し記録できる</li>
 </ul>
-<p><strong>US-06-S3: 検証終了後にリソースを撤去できる</strong></p>
+<p id="us-06-s3"><strong><a href="#us-06-s3">US-06-S3</a>: 検証終了後にリソースを撤去できる</strong></p>
 <ul>
 <li>Given: 検証が完了し、検証アプリと基盤リソースが不要になった</li>
 <li>When: 基盤管理者がテンプレートの撤去手順に従いリソースを削除する</li>
 <li>Then: 対象リソースが削除され、翌月以降のAzure利用料が発生しない</li>
 </ul>
-<h3>US-07 の受け入れ条件</h3>
-<p><strong>US-07-S1: M365アカウントでSSOログインする</strong></p>
+<h3 id="us-07">US-07 の受け入れ条件</h3>
+<p id="us-07-s1"><strong><a href="#us-07-s1">US-07-S1</a>: M365アカウントでSSOログインする</strong></p>
 <ul>
 <li>Given: 動的基盤のアプリにSSOが設定され、利用者が組織のM365アカウントを持つ</li>
 <li>When: アプリ利用者が公開URLへアクセスしSSOでログインする</li>
 <li>Then: 認証が完了し、アプリの画面が表示される</li>
 </ul>
-<p><strong>US-07-S2: ログイン状態とトークンが基盤側で維持される</strong></p>
+<p id="us-07-s2"><strong><a href="#us-07-s2">US-07-S2</a>: ログイン状態とトークンが基盤側で維持される</strong></p>
 <ul>
 <li>Given: アプリ利用者がSSOログイン済みである(セッションとGraph API用トークンは基盤の認証機能が保持する)</li>
 <li>When: 利用者が同じブラウザでアプリへ再アクセスする</li>
 <li>Then: 再認証なしでアプリの画面が表示される</li>
 </ul>
-<p><strong>US-07-S3: 未認証のアクセスを拒否する</strong></p>
+<p id="us-07-s3"><strong><a href="#us-07-s3">US-07-S3</a>: 未認証のアクセスを拒否する</strong></p>
 <ul>
 <li>Given: 利用者がログインしていない</li>
 <li>When: アプリの認証必須ページへアクセスする</li>
 <li>Then: ログイン画面へ誘導され、ページの内容は表示されない</li>
 </ul>
-<p><strong>US-07-S4: 静的サイトにもサイト単位でSSOをかけられる</strong></p>
+<p id="us-07-s4"><strong><a href="#us-07-s4">US-07-S4</a>: 静的サイトにもサイト単位でSSOをかけられる</strong></p>
 <ul>
 <li>Given: SSOを有効にした静的サイトと、無効にした静的サイトがある</li>
 <li>When: 未ログインの利用者がそれぞれへアクセスする</li>
 <li>Then: 有効なサイトはログインへ誘導され、無効なサイトはそのまま表示される</li>
 </ul>
-<h3>US-08 の受け入れ条件</h3>
-<p><strong>US-08-S1: カスタムドメインでアプリを表示する</strong></p>
+<h3 id="us-08">US-08 の受け入れ条件</h3>
+<p id="us-08-s1"><strong><a href="#us-08-s1">US-08-S1</a>: カスタムドメインでアプリを表示する</strong></p>
 <ul>
 <li>Given: 社内DNSにカスタムドメインが登録され、基盤に割り当て済みである</li>
 <li>When: アプリ利用者がカスタムドメインのURLへアクセスする</li>
 <li>Then: 発行URLと同じアプリが表示される</li>
 </ul>
-<p><strong>US-08-S2: カスタムドメインでHTTPS接続できる</strong></p>
+<p id="us-08-s2"><strong><a href="#us-08-s2">US-08-S2</a>: カスタムドメインでHTTPS接続できる</strong></p>
 <ul>
 <li>Given: カスタムドメインにSSL証明書が設定されている</li>
 <li>When: アプリ利用者がHTTPSでアクセスする</li>
 <li>Then: 証明書エラーなしで接続できる</li>
 </ul>
-<h3>US-09 の受け入れ条件</h3>
-<p><strong>US-09-S1: 稼働中の基盤に2本目のアプリを追加する</strong></p>
+<h3 id="us-09">US-09 の受け入れ条件</h3>
+<p id="us-09-s1"><strong><a href="#us-09-s1">US-09-S1</a>: 稼働中の基盤に2本目のアプリを追加する</strong></p>
 <ul>
 <li>Given: 動的基盤で1本目のPythonアプリが公開済みである</li>
 <li>When: チーム開発者がテンプレートの手順に従い2本目のアプリを追加しpushする</li>
 <li>Then: 2本目が公開され、1本目は影響を受けずに応答し続ける</li>
 </ul>
-<p><strong>US-09-S2: アプリごとのデータベースを分離する</strong></p>
+<p id="us-09-s2"><strong><a href="#us-09-s2">US-09-S2</a>: アプリごとのデータベースを分離する</strong></p>
 <ul>
 <li>Given: 2本のアプリが同じPostgreSQLインスタンスを使い、アプリ別のデータベースを持つ</li>
 <li>When: 各アプリがデータを読み書きする</li>
 <li>Then: 各アプリは自分のデータベースだけにアクセスでき、他方のデータベースには接続できない</li>
 </ul>
-<p><strong>US-09-S3: アプリごとに認証セッションが独立する</strong></p>
+<p id="us-09-s3"><strong><a href="#us-09-s3">US-09-S3</a>: アプリごとに認証セッションが独立する</strong></p>
 <ul>
 <li>Given: 2本のアプリが公開済みで、利用者がアプリ1にだけログインしている</li>
 <li>When: 利用者がアプリ2へアクセスする</li>
 <li>Then: アプリ1のセッションは流用されず、アプリ2は自身の認証を経てから表示される</li>
 </ul>
-<p><strong>US-09-S4: アプリごとの固有URLに振り分けられる</strong></p>
+<p id="us-09-s4"><strong><a href="#us-09-s4">US-09-S4</a>: アプリごとの固有URLに振り分けられる</strong></p>
 <ul>
 <li>Given: 動的基盤で2本のアプリが公開済みで、それぞれ固有のURLを持つ</li>
 <li>When: アプリ利用者が各URLへアクセスする</li>
 <li>Then: URLに対応するアプリが応答し、他方のアプリの内容は返らない</li>
 </ul>
-<h3>US-10 の受け入れ条件</h3>
-<p><strong>US-10-S1: アプリからファイルを保存・取得する</strong></p>
+<h3 id="us-10">US-10 の受け入れ条件</h3>
+<p id="us-10-s1"><strong><a href="#us-10-s1">US-10-S1</a>: アプリからファイルを保存・取得する</strong></p>
 <ul>
 <li>Given: 動的基盤にBlob Storageが用意され、アプリにManaged Identityでのアクセス権が設定されている</li>
 <li>When: アプリがファイルを1件保存し、取得するAPIを呼ぶ</li>
 <li>Then: 保存したファイルと同じ内容が取得される</li>
 </ul>
-<p><strong>US-10-S2: アプリごとの保存領域が分離される</strong></p>
+<p id="us-10-s2"><strong><a href="#us-10-s2">US-10-S2</a>: アプリごとの保存領域が分離される</strong></p>
 <ul>
 <li>Given: 2本のアプリがそれぞれ専用の保存領域を持つ</li>
 <li>When: 各アプリがファイルを読み書きする</li>
 <li>Then: 各アプリは自分の保存領域だけにアクセスでき、他方の領域には届かない</li>
 </ul>
-<h3>US-11 の受け入れ条件</h3>
-<p><strong>US-11-S1: アプリから通知メールを送信する</strong></p>
+<h3 id="us-11">US-11 の受け入れ条件</h3>
+<p id="us-11-s1"><strong><a href="#us-11-s1">US-11-S1</a>: アプリから通知メールを送信する</strong></p>
 <ul>
 <li>Given: アプリにGraph APIのメール送信権限が構成されている</li>
 <li>When: アプリが通知メールの送信を実行する</li>
 <li>Then: 指定した宛先にメールが届く</li>
 </ul>
-<p><strong>US-11-S2: 送信できるメールボックスが限定されている</strong></p>
+<p id="us-11-s2"><strong><a href="#us-11-s2">US-11-S2</a>: 送信できるメールボックスが限定されている</strong></p>
 <ul>
 <li>Given: Application Access Policyで送信可能なメールボックスが限定されている</li>
 <li>When: アプリが許可されていないメールボックスを差出人にして送信を試みる</li>
@@ -302,6 +307,7 @@
 <tbody>
 <tr><td>アプリ利用者</td><td>○</td><td>×</td><td>×</td><td>×</td></tr>
 <tr><td>チーム開発者</td><td>○</td><td>○</td><td>×</td><td>×</td></tr>
+<tr><td>AI駆動開発者</td><td>○</td><td>○</td><td>×</td><td>×</td></tr>
 <tr><td>基盤管理者</td><td>○</td><td>○</td><td>○</td><td>○</td></tr>
 </tbody>
 </table></div>
@@ -370,7 +376,7 @@
       <a class="page-nav-item" href="01_企画書.html"><span class="page-nav-dir">← 前</span><span class="page-nav-title">Azureアプリ公開基盤の構築</span><span class="page-nav-phase">01 要件定義</span></a>
       <a class="page-nav-item page-nav-next" href="03_用語集.html"><span class="page-nav-dir">次 →</span><span class="page-nav-title">用語集</span><span class="page-nav-phase">01 要件定義</span></a>
     </nav>
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="../index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="../index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">

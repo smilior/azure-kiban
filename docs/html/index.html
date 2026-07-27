@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -81,17 +81,17 @@
           </thead>
           <tbody>
             <tr>
-              <td class="col-id">01_prd.md</td>
+              <td class="col-id">01_企画書.html</td>
               <td><a href="./01_要件定義/01_企画書.html">Azureアプリ公開基盤の構築</a></td>
               <td>検証の目的・ゴール・現状課題・効果見込み・概算費用(20万円/6か月)の定義</td>
             </tr>
             <tr>
-              <td class="col-id">02_requirements.md</td>
+              <td class="col-id">02_要件定義.html</td>
               <td><a href="./01_要件定義/02_要件定義.html">Azureアプリ公開基盤の要件定義</a></td>
               <td>前提条件・US-01〜US-11・受け入れ条件・検証マイルストーン・非機能要件の正本</td>
             </tr>
             <tr>
-              <td class="col-id">03_glossary.md</td>
+              <td class="col-id">03_用語集.html</td>
               <td><a href="./01_要件定義/03_用語集.html">用語集</a></td>
               <td>全文書で共通に使う用語の定義一覧</td>
             </tr>
@@ -114,17 +114,17 @@
           </thead>
           <tbody>
             <tr>
-              <td class="col-id">0001-select-hosting-pattern.md</td>
+              <td class="col-id">0001_環境パターン選定.html</td>
               <td><a href="./02_ADR/0001_環境パターン選定.html">アプリ公開基盤の環境パターン選定</a></td>
               <td>P0〜P6の構成パターン比較とP1(App Service集約)採用の決定記録</td>
             </tr>
             <tr>
-              <td class="col-id">0002-auth-easyauth.md</td>
+              <td class="col-id">0002_認証方式.html</td>
               <td><a href="./02_ADR/0002_認証方式.html">認証方式の選定(Easy Auth + Microsoft Entra ID)</a></td>
               <td>Easy Auth+Entra IDへの委譲決定と、ログインの仕組み・Graph API連携2方式の整理</td>
             </tr>
             <tr>
-              <td class="col-id">0003-select-template-format.md</td>
+              <td class="col-id">0003_テンプレート形式.html</td>
               <td><a href="./02_ADR/0003_テンプレート形式.html">テンプレートの記述形式(Bicep採用)</a></td>
               <td>Bicep・Terraform・手順書方式の比較とBicep採用の決定記録</td>
             </tr>
@@ -147,27 +147,27 @@
           </thead>
           <tbody>
             <tr>
-              <td class="col-id">app-service-plan.md</td>
+              <td class="col-id">01_AppServiceプラン.html</td>
               <td><a href="./03_解説ノート/01_AppServiceプラン.html">App Serviceプランの考え方</a></td>
               <td>1プランに複数Web Appを相乗りさせる仕組みと費用・密度の目安</td>
             </tr>
             <tr>
-              <td class="col-id">authorization.md</td>
+              <td class="col-id">02_認可.html</td>
               <td><a href="./03_解説ノート/02_認可.html">認可の考え方</a></td>
               <td>3層モデルによる認可の整理とApp Roles・DB権限の使い分け</td>
             </tr>
             <tr>
-              <td class="col-id">cicd.md</td>
+              <td class="col-id">03_CICD.html</td>
               <td><a href="./03_解説ノート/03_CICD.html">閉域でのCI/CDの考え方</a></td>
               <td>セルフホストランナー(ACAジョブ)+KEDAによる引き取り型デプロイの構成</td>
             </tr>
             <tr>
-              <td class="col-id">dns-ssl.md</td>
+              <td class="col-id">04_DNSとSSL.html</td>
               <td><a href="./03_解説ノート/04_DNSとSSL.html">DNSとSSL証明書の考え方</a></td>
               <td>ワイルドカード証明書の損益分岐・URL設計・自動更新の判断</td>
             </tr>
             <tr>
-              <td class="col-id">environments.md</td>
+              <td class="col-id">05_環境構成.html</td>
               <td><a href="./03_解説ノート/05_環境構成.html">環境構成の考え方</a></td>
               <td>環境別プランによる隔離とブランチでのデプロイ振り分けの整理</td>
             </tr>
@@ -176,7 +176,7 @@
       </div>
     </section>
 
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="./index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="./index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">

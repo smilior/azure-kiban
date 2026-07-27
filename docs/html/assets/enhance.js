@@ -113,9 +113,42 @@
     });
     toc.appendChild(ul);
 
-    var hero = main.querySelector(".hero");
-    if (hero && hero.parentNode) hero.parentNode.insertBefore(toc, hero.nextSibling);
-    else prose.parentNode.insertBefore(toc, prose);
+    /* 右サイドの目次レール（.wrap の 3 カラム目）として配置。
+       .wrap が無い等の場合のみ従来どおり本文上部へフォールバックする。 */
+    var wrap = document.querySelector(".wrap");
+    if (wrap && main && main.parentNode === wrap) {
+      wrap.appendChild(toc);
+      document.body.classList.add("has-page-toc");
+    } else {
+      var hero = main.querySelector(".hero");
+      if (hero && hero.parentNode) hero.parentNode.insertBefore(toc, hero.nextSibling);
+      else prose.parentNode.insertBefore(toc, prose);
+      return;
+    }
+
+    /* スクロール追従：現在地の見出しに対応するリンクを強調する（軽量スクロールスパイ） */
+    var links = toc.querySelectorAll("a");
+    function syncActive() {
+      var activeId = hs[0].id, best = -Infinity;
+      each(hs, function (h2) {
+        var t = h2.getBoundingClientRect().top;
+        if (t <= 120 && t > best) { best = t; activeId = h2.id; }
+      });
+      each(links, function (a) {
+        a.classList.toggle("is-active", a.getAttribute("href") === "#" + activeId);
+      });
+    }
+    var ticking = false;
+    function schedule() {
+      if (ticking) return;
+      ticking = true;
+      (window.requestAnimationFrame || function (f) { f(); })(function () {
+        ticking = false; syncActive();
+      });
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    syncActive();
   });
 
   /* ---------- c. （例）行の淡色化 ---------- */
@@ -265,5 +298,126 @@
           .catch(function () {});
       }
     } catch (e) {}
+  });
+
+  /* ---------- f. 番号参照(US / ADR / 前提P)の自動リンク ---------- */
+  run(function () {
+    if (!main) return;
+
+    var script = document.querySelector('script[src*="assets/enhance.js"]');
+    var root = "./";
+    if (script) {
+      var src = script.getAttribute("src") || "";
+      root = src.replace(/assets\/enhance\.js(?:[?#].*)?$/, "");
+      if (!root) root = "./";
+    }
+
+    var ADR = {
+      "0001": "02_ADR/0001_環境パターン選定.html",
+      "0002": "02_ADR/0002_認証方式.html",
+      "0003": "02_ADR/0003_テンプレート形式.html"
+    };
+    var REQ = "01_要件定義/02_要件定義.html";
+
+    function resolve(kind, key, sub) {
+      if (kind === "adr") {
+        var p = ADR[key];
+        return p ? root + p : null;
+      }
+      if (kind === "us") {
+        var hash = sub ? ("#us-" + key + "-s" + sub) : ("#us-" + key);
+        return root + REQ + hash;
+      }
+      if (kind === "p") {
+        return root + REQ + "#p-" + key;
+      }
+      return null;
+    }
+
+    /* 長いパターン優先: US-01-S1 → ADR-0002 → 前提P-1 / 前提条件P-1 → P-1 */
+    var RE = /ADR-(\d{4})|US-(\d{2})(?:-S(\d+))?|前提(?:条件)?P-(\d)|P-(\d)/g;
+    var SKIP = { A: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, PRE: 1, BUTTON: 1 };
+
+    function shouldSkip(node) {
+      var p = node.parentNode;
+      while (p && p !== main) {
+        if (SKIP[p.nodeName]) return true;
+        if (p.classList && (p.classList.contains("ref-icon") || p.classList.contains("ref-code"))) return true;
+        /* 定義アンカー自身の見出し内は自己リンクしない */
+        if (p.id && /^(us-\d{2}(?:-s\d+)?|p-\d+)$/.test(p.id)) {
+          /* ただし定義ブロック内の他番号はリンクしてよい → 親idがこのマッチと一致する時だけskipはマッチ時に判定 */
+        }
+        p = p.parentNode;
+      }
+      return false;
+    }
+
+    function defIdOf(node) {
+      var p = node.parentNode;
+      while (p && p !== main) {
+        if (p.id && /^(us-\d{2}(?:-s\d+)?|p-\d+)$/.test(p.id)) return p.id;
+        p = p.parentNode;
+      }
+      return "";
+    }
+
+    var walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (shouldSkip(node)) return NodeFilter.FILTER_REJECT;
+        RE.lastIndex = 0;
+        return RE.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+
+    each(nodes, function (node) {
+      var text = node.nodeValue;
+      RE.lastIndex = 0;
+      if (!RE.test(text)) return;
+      RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0, m;
+      var selfId = defIdOf(node);
+      while ((m = RE.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var label = m[0];
+        var href = null;
+        var title = "";
+        var targetId = "";
+        if (m[1]) {
+          href = resolve("adr", m[1]);
+          title = "設計判断 ADR-" + m[1];
+        } else if (m[2]) {
+          href = resolve("us", m[2], m[3] || null);
+          title = m[3]
+            ? ("シナリオ US-" + m[2] + "-S" + m[3])
+            : ("ユーザーストーリー US-" + m[2]);
+          targetId = m[3] ? ("us-" + m[2] + "-s" + m[3]) : ("us-" + m[2]);
+        } else if (m[4] || m[5]) {
+          var pn = m[4] || m[5];
+          href = resolve("p", pn);
+          title = "前提条件 P-" + pn;
+          targetId = "p-" + pn;
+        }
+        if (href && targetId && selfId === targetId) {
+          frag.appendChild(document.createTextNode(label));
+        } else if (href) {
+          var a = document.createElement("a");
+          a.className = "ref-code";
+          a.href = href;
+          a.title = title;
+          a.textContent = label;
+          frag.appendChild(a);
+        } else {
+          frag.appendChild(document.createTextNode(label));
+        }
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
   });
 })();

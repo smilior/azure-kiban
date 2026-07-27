@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -97,12 +97,12 @@
 <tr><td>待機中の費用</td><td>約0円(0にスケール)</td><td>0円だが上記制約で不成立</td><td>VM代が常時発生</td><td>ノード代が常時発生</td></tr>
 <tr><td>保守</td><td>なし</td><td>-</td><td>OSパッチが復活(本末転倒)</td><td>クラスタ運用(過剰)</td></tr>
 </tbody></table></div>
-<p>エフェメラルなジョブ実行環境としてはACAジョブが最有力。ただし利用者向けアプリの基盤としては別の評価になる(ADR-0001。証明書P-5・Easy Auth・即応答の要件でApp Serviceに軍配)。「アプリはApp Service、裏方ジョブはACA」という適材適所に落ち着く。</p>
+<p>エフェメラルなジョブ実行環境としてはACAジョブが最有力。ただし利用者向けアプリの基盤としては別の評価になる(ADR-0001。証明書P-3・Easy Auth・即応答の要件でApp Serviceに軍配)。「アプリはApp Service、裏方ジョブはACA」という適材適所に落ち着く。</p>
 <h2>運用の注意</h2>
 <ul>
 <li><strong>反映のラグ</strong>: pushから起動まで数十秒(ポーリング間隔+コンテナ起動)。デプロイ用途では問題にならないが、即時Webhookの感覚ではない</li>
 <li><strong>暴走対策は必須</strong>: 従量課金はジョブがハングすると課金が続く。<strong>ジョブのタイムアウトと同時実行数の上限をテンプレートに必ず入れる</strong>(US-06-S2の予算監視とセットで効く)</li>
-<li><strong>成立条件はP-8のみ</strong>: VNet→GitHub.comの外向きHTTPS。確認済み</li>
+<li><strong>成立条件はP-6のみ</strong>: VNet→GitHub.comの外向きHTTPS。確認済み</li>
 </ul>
 <h2>アプリが増えたときの運用</h2>
 <p>ランナーは全アプリ共用のため、アプリ数に比例して増える運用はない。押さえる点は3つ。</p>
@@ -116,7 +116,7 @@
       <a class="page-nav-item" href="02_認可.html"><span class="page-nav-dir">← 前</span><span class="page-nav-title">認可の考え方</span><span class="page-nav-phase">03 解説ノート</span></a>
       <a class="page-nav-item page-nav-next" href="04_DNSとSSL.html"><span class="page-nav-dir">次 →</span><span class="page-nav-title">DNSとSSL証明書の考え方</span><span class="page-nav-phase">03 解説ノート</span></a>
     </nav>
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="../index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="../index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">

@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -57,6 +57,15 @@
       <p class="lede">要件定義をはじめ各文書と用語を一致させるための一覧であり、新しい用語が出たら随時追記する。</p>
     </div>
     <div class="prose">
+<h2>番号の読み方</h2>
+<p>文書中の番号はクリックで定義元へ飛べる(自動リンク)。</p>
+<div class="tblwrap"><table><thead><tr><th scope="col">番号の形</th><th scope="col">意味</th><th scope="col">定義の場所</th></tr></thead><tbody>
+<tr><td><code>US-01</code></td><td>ユーザーストーリー(利用者視点の要求)の連番</td><td><a href="02_要件定義.html#us-01">要件定義の受け入れ条件</a></td></tr>
+<tr><td><code>US-01-S1</code></td><td>そのストーリーの受け入れシナリオ(Given/When/Then)の連番</td><td><a href="02_要件定義.html#us-01-s1">要件定義の各シナリオ</a></td></tr>
+<tr><td><code>ADR-0002</code></td><td>設計判断(Architecture Decision Record)の連番</td><td><a href="../02_ADR/0002_認証方式.html">02 ADR 配下の各ページ</a></td></tr>
+<tr><td><code>前提P-1</code> / <code>P-1</code></td><td>要件定義「前提条件」の項目番号(1から)</td><td><a href="02_要件定義.html#p-1">要件定義の前提条件</a></td></tr>
+</tbody></table></div>
+<p class="note" style="color:var(--ink-soft);font-size:13px">※ ハイフンなしの <code>P1</code>・<code>P2</code> は環境パターン案(ADR-0001内)を指す。前提条件の <code>P-1</code> とは別物。</p>
 <h2>用語一覧</h2>
 <div class="tblwrap"><table><thead><tr><th scope="col">用語</th><th scope="col">定義</th><th scope="col">コード上の名前</th></tr></thead><tbody>
 <tr><td>アイデア探求ワーク</td><td>社内の研究テーマ制度。本件はその一環の検証プロジェクト。</td><td>-</td></tr>
@@ -71,6 +80,9 @@
 <tr><td>公開所要時間</td><td>新規アプリ1件を公開できる状態にするまでの作業時間。US-06で実測する。</td><td>-</td></tr>
 <tr><td>共有基盤</td><td>動的基盤のうち複数アプリが共同利用する部分(PostgreSQL・認証)。アプリ追加時に作り直さない。</td><td>未定</td></tr>
 <tr><td>社内閉域網</td><td>社内のプライベートネットワーク。基盤と公開URLはこの中に閉じ、パブリック公開しない。</td><td>-</td></tr>
+<tr id="outbound-https"><td>外向きHTTPS</td><td>閉域網(VNet)の<strong>内側から外</strong>へ向かうHTTPS通信。本件ではVNet→GitHub.comが許可されており、push起点の自動デプロイを成立させる唯一の条件(前提P-6)。「電話をかける側」が閉域側なので、壁に穴を開けなくてよい。<a class="ref-icon ref-icon--doc" href="../03_解説ノート/03_CICD.html" title="閉域でのCI/CD" aria-label="閉域でのCI/CD">↗</a></td><td>-</td></tr>
+<tr id="inbound"><td>インバウンド</td><td>インターネット側から閉域網へ<strong>入ってくる</strong>通信。本件では開放しない。GitHubのWebhookのように外から押す方式は使えず、閉域側が外向きで仕事を取りに行く(引き取り)形にする。<a class="ref-icon ref-icon--doc" href="../03_解説ノート/03_CICD.html" title="閉域でのCI/CD" aria-label="閉域でのCI/CD">↗</a></td><td>-</td></tr>
+<tr id="self-hosted-runner"><td>セルフホストランナー</td><td>GitHub Actionsの作業を、GitHubのクラウドではなく社内VNet内で実行する実行役。本件ではContainer Apps Jobs上で都度起動する。<a class="ref-icon ref-icon--doc" href="../03_解説ノート/03_CICD.html" title="閉域でのCI/CD" aria-label="閉域でのCI/CD">↗</a></td><td>-</td></tr>
 <tr><td>SSO</td><td>M365アカウントによるシングルサインオン。動的基盤の認証のMVP。</td><td>-</td></tr>
 <tr><td>セッション</td><td>ログイン後の利用者の状態。現行はRedisで管理。新基盤では基盤の認証機能(Easy Auth)が保持する。</td><td>-</td></tr>
 <tr><td>トークン</td><td>SSO認証後に発行されるアクセス資格情報。現行はRedisに格納。新基盤では基盤のトークンストアまたはManaged Identityで扱う。</td><td>-</td></tr>
@@ -83,10 +95,11 @@
 <tr><td>社内VNet</td><td>Azure上の社内既存の仮想ネットワーク。基盤の全リソースをここに接続する。</td><td>-</td></tr>
 <tr><td>Private Endpoint(PE)</td><td>AzureのPaaSサービスに社内VNet内の私設IPで届く専用の入口。公開側の入口を塞ぎ、閉域前提(P-1)を実現する。</td><td>-</td></tr>
 <tr><td>Private DNSゾーン</td><td>PEの私設IPを名前解決するAzure側のDNS。VNet内では自動で効くが、社内DNSからは別途引き込みが要る。</td><td>-</td></tr>
-<tr><td>自動デプロイ</td><td>Git pushを起点にビルドから公開までを自動で行う仕組み。手動デプロイは行わない。</td><td>-</td></tr>
+<tr id="auto-deploy"><td>自動デプロイ</td><td>Git pushを起点にビルドから公開までを自動で行う仕組み。手動デプロイは行わない。閉域では外向きHTTPSでGitHubの仕事を引き取り、VNet内のランナーがデプロイする。<a class="ref-icon ref-icon--doc" href="../03_解説ノート/03_CICD.html" title="閉域でのCI/CD" aria-label="閉域でのCI/CD">↗</a></td><td>-</td></tr>
 <tr><td>PostgreSQL</td><td>動的基盤のアプリが使うリレーショナルデータベース。現行構成と同一製品。</td><td>-</td></tr>
 <tr><td>Redis</td><td>現行構成でセッションとトークンを格納するインメモリストア。新基盤では基盤の認証機能が代行するため原則設けない(必要時のみ追加)。</td><td>-</td></tr>
-<tr><td>チーム開発者</td><td>検証アプリを開発しデプロイする起案チームのメンバー。検証中は起案者1名。</td><td>-</td></tr>
+<tr><td>チーム開発者</td><td>検証アプリを開発しデプロイする起案チームのメンバー。検証中は起案者1名。Docker・Git・Azureを日常的に使う。</td><td>-</td></tr>
+<tr><td>AI駆動開発者</td><td>従来のアプリ開発は未経験だが、AI駆動開発を始めてアプリを作り始めた人。テンプレートの手順に従い公開できることを想定する利用者像。</td><td>-</td></tr>
 <tr><td>基盤管理者</td><td>基盤テンプレートを整備し費用と稼働を記録する担当。起案者を想定。</td><td>-</td></tr>
 <tr><td>アプリ利用者</td><td>公開された検証アプリをブラウザで使うチーム内の利用者。</td><td>-</td></tr>
 </tbody></table></div>
@@ -95,7 +108,7 @@
       <a class="page-nav-item" href="02_要件定義.html"><span class="page-nav-dir">← 前</span><span class="page-nav-title">Azureアプリ公開基盤の要件定義</span><span class="page-nav-phase">01 要件定義</span></a>
       <a class="page-nav-item page-nav-next" href="../02_ADR/0001_環境パターン選定.html"><span class="page-nav-dir">次 →</span><span class="page-nav-title">アプリ公開基盤の環境パターン選定</span><span class="page-nav-phase">02 ADR(設計判断)</span></a>
     </nav>
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="../index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="../index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">
