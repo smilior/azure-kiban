@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -59,7 +59,7 @@
     <div class="prose">
 <p>状態: 決定済み(P1: App Service集約を採用)
 日付: 2026-07-05
-関連: docs/project/02_requirements.md(前提条件P-1〜P-6、検証マイルストーン)</p>
+関連: 02_要件定義.html(前提条件P-1〜P-7、検証マイルストーン)</p>
 
 <h2>背景</h2>
 <p>要件定義の前提は、社内閉域網内・全リソースプライベート・社内VNet接続・App Service証明書・GitHub.comからのpush起点デプロイ(標準)・予算20万円/6か月(ランニング月2万円級)・実装者1名である。第1段のゴールは「テンプレートから環境一式を短時間で用意できる」こと。この前提で静的基盤・動的基盤・共通部の実現方式を選ぶ。</p>
@@ -80,15 +80,15 @@
 
 <p><strong>静的基盤(配信)</strong></p>
 <div class="tblwrap"><table><thead><tr><th scope="col">#</th><th scope="col">方式</th><th scope="col">閉域対応</th><th scope="col">月額目安(概算)</th><th scope="col">補足</th></tr></thead><tbody>
-<tr><td>S1</td><td>Static Web Apps(Standard)</td><td>Private Endpoint対応</td><td>約1,400円/アプリ</td><td>GitHub連携内蔵。証明書は独自機構でP-5と齟齬</td></tr>
+<tr><td>S1</td><td>Static Web Apps(Standard)</td><td>Private Endpoint対応</td><td>約1,400円/アプリ</td><td>GitHub連携内蔵。証明書は独自機構でP-3と齟齬</td></tr>
 <tr><td>S2</td><td>Storageアカウント静的サイト</td><td>Private Endpoint対応</td><td>数百円</td><td>閉域でのカスタムドメインTLSに別途入口(AppGW等)が必要</td></tr>
-<tr><td>S3</td><td>App Serviceに静的サイトを配置</td><td>Private Endpoint対応</td><td>プラン相乗りで追加費用ほぼゼロ</td><td>動的と同一の仕組み。P-5とそのまま整合</td></tr>
+<tr><td>S3</td><td>App Serviceに静的サイトを配置</td><td>Private Endpoint対応</td><td>プラン相乗りで追加費用ほぼゼロ</td><td>動的と同一の仕組み。P-3とそのまま整合</td></tr>
 <tr><td>S4</td><td>Container Appsでnginxコンテナ配信</td><td>内部イングレス対応</td><td>低額(従量)</td><td>コンテナ管理が増える</td></tr>
 </tbody></table></div>
 
 <p><strong>動的基盤(実行)</strong></p>
 <div class="tblwrap"><table><thead><tr><th scope="col">#</th><th scope="col">方式</th><th scope="col">閉域対応</th><th scope="col">月額目安(概算)</th><th scope="col">補足</th></tr></thead><tbody>
-<tr><td>D1</td><td>App Service(Linux、1プランに複数アプリ相乗り)</td><td>VNet統合+Private Endpoint</td><td>B1で約2,000円/プラン</td><td>US-09の相乗りがプラン共有で自然。P-5と整合</td></tr>
+<tr><td>D1</td><td>App Service(Linux、1プランに複数アプリ相乗り)</td><td>VNet統合+Private Endpoint</td><td>B1で約2,000円/プラン</td><td>US-09の相乗りがプラン共有で自然。P-3と整合</td></tr>
 <tr><td>D2</td><td>Container Apps(内部環境)</td><td>VNet内部環境</td><td>従量(アイドルほぼゼロ)</td><td>ゼロスケールで安い。証明書・ドメインは独自機構</td></tr>
 <tr><td>D3</td><td>AKS(プライベートクラスタ)</td><td>対応</td><td>ノード代1万円超/月</td><td>1人検証には運用過剰</td></tr>
 <tr><td>D4</td><td>Azure Functions</td><td>対応(Premium以上で高額)</td><td>-</td><td>Next.js SSRに不向き</td></tr>
@@ -107,15 +107,15 @@
 <tr><td>C1</td><td>GitHub Actions + セルフホストランナー(Container Apps Jobs)</td><td>ランナーを閉域内でジョブ実行時だけ起動。アイドル費用ほぼゼロ。有力</td></tr>
 <tr><td>C2</td><td>GitHub Actions + セルフホストランナー(常駐VM)</td><td>単純だがVM保守が復活し本末転倒気味</td></tr>
 <tr><td>C3</td><td>GitHubホストランナー + デプロイ先の一時パブリック開放(IP制限)</td><td>前提P-1(パブリック公開しない)に抵触。除外</td></tr>
-<tr><td>C4</td><td>手動デプロイ(az cli / zip)</td><td>P-3(手動デプロイは行わない)に抵触。第1段の緊急時の逃げ道としてのみ記録</td></tr>
+<tr><td>C4</td><td>手動デプロイ(az cli / zip)</td><td>P-2(手動デプロイは行わない)に抵触。第1段の緊急時の逃げ道としてのみ記録</td></tr>
 </tbody></table></div>
 
 <h3>組み合わせパターン</h3>
 <div class="tblwrap"><table><thead><tr><th scope="col">パターン</th><th scope="col">静的</th><th scope="col">動的</th><th scope="col">CI/CD</th><th scope="col">月額合計目安(概算)</th><th scope="col">特徴</th></tr></thead><tbody>
 <tr><td>P0: 現行VM(基準線)</td><td>VM+nginx</td><td>VM+Docker</td><td>手動</td><td>現行実績値</td><td>比較のベースライン。US-06で数字を確定する</td></tr>
-<tr><td>P1: App Service集約</td><td>S3</td><td>D1</td><td>C1</td><td>1〜1.5万円</td><td>1系統で完結。P-5と完全整合。テンプレート最少</td></tr>
+<tr><td>P1: App Service集約</td><td>S3</td><td>D1</td><td>C1</td><td>1〜1.5万円</td><td>1系統で完結。P-3と完全整合。テンプレート最少</td></tr>
 <tr><td>P2: SWA+App Service</td><td>S1</td><td>D1</td><td>C1(SWAはGitHub連携)</td><td>1.2〜1.7万円</td><td>静的の体験が良い。証明書・ネットワークが2系統</td></tr>
-<tr><td>P3: SWA+Container Apps</td><td>S1</td><td>D2</td><td>C1</td><td>1〜1.5万円(従量)</td><td>目指す体験に最接近。作り込み最多。P-5と齟齬</td></tr>
+<tr><td>P3: SWA+Container Apps</td><td>S1</td><td>D2</td><td>C1</td><td>1〜1.5万円(従量)</td><td>目指す体験に最接近。作り込み最多。P-3と齟齬</td></tr>
 <tr><td>P4: Storage静的+App Service</td><td>S2</td><td>D1</td><td>C1</td><td>AppGW追加で2万円超</td><td>静的最安のはずが入口装置で逆転する恐れ</td></tr>
 <tr><td>P5: 全Container Apps</td><td>S4</td><td>D2</td><td>C1</td><td>1万円前後(従量)</td><td>構成は一貫するが証明書・ドメインを自作する量が多い</td></tr>
 <tr><td>P6: AKS集約</td><td>-</td><td>D3</td><td>-</td><td>2万円超</td><td>本番大規模向け。検証では過剰として参考記載</td></tr>
@@ -132,7 +132,7 @@
 <tr><td>Blob Storage+PE</td><td>1</td><td>ファイル保存(US-10)。アプリごとに保存領域を分離</td><td>数百円+PE約1,100円</td></tr>
 <tr><td>Container Apps環境+Jobs</td><td>1</td><td>GitHub Actionsセルフホストランナー(都度起動)</td><td>ほぼ従量(アイドル約0円)</td></tr>
 <tr><td>Entra IDアプリ登録</td><td>アプリ数分</td><td>SSO(US-07)</td><td>0円</td></tr>
-<tr><td>App Service証明書</td><td>1</td><td>カスタムドメインのTLS(前提P-5)</td><td>年額約1万円</td></tr>
+<tr><td>App Service証明書</td><td>1</td><td>カスタムドメインのTLS(前提P-3)</td><td>年額約1万円</td></tr>
 </tbody></table></div>
 
 <h3>パターン別の必要リソースと得失</h3>
@@ -144,7 +144,7 @@
 <tr><td>Private Endpoint</td><td>Web Appごとに1</td><td>受信の私設入口</td><td>約1,100円×個数</td></tr>
 </tbody></table></div>
 <ul>
-<li>優位性: 証明書(P-5)・DNS・デプロイ手順が1系統でテンプレートが最小。相乗り(US-09)がプラン共有で自然。費用が固定で予算管理しやすい</li>
+<li>優位性: 証明書(P-3)・DNS・デプロイ手順が1系統でテンプレートが最小。相乗り(US-09)がプラン共有で自然。費用が固定で予算管理しやすい</li>
 <li>デメリット: PEがWeb Appごとに必要で、アプリ数に比例する費用(約1,100円/月×n)が残る。常時起動の固定費でゼロスケールなし。静的サイトに実行環境は過剰</li>
 </ul>
 
@@ -156,7 +156,7 @@
 </tbody></table></div>
 <ul>
 <li>優位性: 静的をアプリ実行環境から分離でき、静的サイト機能(ステージング等)が使える</li>
-<li>デメリット: 証明書・DNS・PE・手順書が2系統。SWAの証明書は独自機構でP-5と齟齬。P1より費用増</li>
+<li>デメリット: 証明書・DNS・PE・手順書が2系統。SWAの証明書は独自機構でP-3と齟齬。P1より費用増</li>
 </ul>
 
 <p><strong>P3: Static Web Apps + Container Apps</strong></p>
@@ -168,7 +168,7 @@
 </tbody></table></div>
 <ul>
 <li>優位性: アプリ追加の限界費用がほぼゼロ(PE不要・従量)。夜間ゼロスケールで検証費用が最小。現行のDocker資産と親和。ランナーと環境を共用できる</li>
-<li>デメリット: 証明書がACA/SWAの独自機構でP-5と齟齬。ビルド→レジストリ→デプロイの作り込みが最多。従量で費用が読みにくい。内部イングレスのIPを社内DNSへ登録する運用が要る</li>
+<li>デメリット: 証明書がACA/SWAの独自機構でP-3と齟齬。ビルド→レジストリ→デプロイの作り込みが最多。従量で費用が読みにくい。内部イングレスのIPを社内DNSへ登録する運用が要る</li>
 </ul>
 
 <p><strong>P4: Application Gateway集約</strong></p>
@@ -205,7 +205,7 @@
 <p><strong>P4: Application Gateway集約型</strong> — 現行nginxに最も近い形。TLS終端と振り分けを一元化する代わりに装置の固定費が乗る</p>
 <figure class="diagram"><figcaption>P4: Application Gateway集約型</figcaption><img src="../assets/diagrams/0001-pattern-p4.svg" alt="P4: Application Gateway集約型"><p class="zoom-hint">クリックで拡大</p></figure>
 
-<p>注意: いずれのパターンも、VNetからGitHub.comへの外向きHTTPS(ランナーのpoll)と、利用者ブラウザからEntra IDへの到達が前提になる。VNetからGitHub.comへの外向きアクセスは可能と確認済み(前提P-8)。インバウンドの開放はしない。</p>
+<p>注意: いずれのパターンも、VNetからGitHub.comへの外向きHTTPS(ランナーのpoll)と、利用者ブラウザからEntra IDへの到達が前提になる。VNetからGitHub.comへの外向きアクセスは可能と確認済み(前提P-6)。インバウンドの開放はしない。</p>
 
 <h3>名前解決の仕組み(Private EndpointとDNS)</h3>
 <p><strong>補足: Private Endpoint(PE)とは。</strong> AzureのPaaSサービス(App Service・DB・Storage)は、本来インターネット上の公開アドレスを持つ。PEを作ると、そのサービス専用の「社内向けの差し込み口」が社内VNetの中に私設IPで1つ生える。以後は社内からその私設IP経由でサービスに届き、公開側の入口は塞げる。現行構成でいえば「サーバーを社内LANにだけ接続する」ことのPaaS版で、これが前提P-1(パブリック公開しない)を実現する部品になる。1個あたり月額約1,100円(概算)。</p>
@@ -222,7 +222,7 @@
 <p>アーキテクチャ図の「① 名前解決」はこの仕組みを指す。</p>
 
 <h3>認証はどこで行われるか(ap-authの置き換え)</h3>
-<p>認証方式は 0002-auth-easyauth.md で「Easy Auth+Microsoft Entra ID(自作しない)」に決定済み。仕組みの詳細はそちらを参照。</p>
+<p>認証方式は ADR-0002(認証方式)で「Easy Auth+Microsoft Entra ID」に決定済み。仕組みの詳細はそちらを参照。</p>
 <p>Private Endpointは認証をしない。PEが守るのは「どの経路から届くか」だけで、届いた後の「誰か」の確認は別の層で行う。</p>
 <ul>
 <li>全パターン共通で、認証は実行基盤の組み込み認証+Microsoft Entra IDで行う。未認証のリクエストは、アプリのコードに渡る前に基盤がEntra IDのログインへ誘導する(図の③)。現行ap-authのような独立した認証コンポーネントは立てず、基盤機能へ委譲する。リソース一覧に認証サーバーがないのはこのため(必要なのは無料のEntra IDアプリ登録のみ)</li>
@@ -233,7 +233,7 @@
 
 <h3>絞り込みの観点(決定時に使う)</h3>
 <ol>
-<li>前提P-5(App Service証明書)との整合 — P1・P2・P4は整合、P3・P5は証明書機構が別</li>
+<li>前提P-3(App Service証明書)との整合 — P1・P2・P4は整合、P3・P5は証明書機構が別</li>
 <li>第1段ゴール(テンプレートで環境がすぐできる)への近さ — 系統数が少ないほど有利</li>
 <li>予算(月2万円級)内での費用の予見性 — 固定費のApp Service系は読みやすく、従量のACA系は安いが読みにくい</li>
 <li>US-09(複数アプリ相乗り)の自然さ — App Serviceプラン共有、ACAは環境共有で対応</li>
@@ -244,15 +244,15 @@
 <h2>決定</h2>
 <p><strong>P1(App Service集約)を採用する。</strong> 静的サイトも動的アプリも1つの構成系統(App Service+Easy Auth+App Service証明書)に載せる。あわせて次を確定する。</p>
 <ul>
-<li>検証・本番は環境別のApp Serviceプランに分ける(notes/environments.md)</li>
-<li>URLはアプリ別サブドメイン方式とし、ワイルドカード証明書1枚で賄う(notes/dns-ssl.md。前提P-9)</li>
-<li>CI/CDはC1(Container Apps Jobsのセルフホストランナー。notes/cicd.md)</li>
-<li>テンプレートの記述形式はBicep(0003-select-template-format.md)</li>
+<li>検証・本番は環境別のApp Serviceプランに分ける(環境構成ノート)</li>
+<li>URLはアプリ別サブドメイン方式とし、ワイルドカード証明書1枚で賄う(DNS・SSLノート。前提P-7)</li>
+<li>CI/CDはC1(Container Apps Jobsのセルフホストランナー。CI/CDノート)</li>
+<li>テンプレートの記述形式はBicep(ADR-0003)</li>
 </ul>
 
 <h2>理由</h2>
 <ul>
-<li>前提との整合が最も高い。App Service証明書(P-5)とEasy Auth(P-7)が追加の作り込みなしで成立するのはP1だけ</li>
+<li>前提との整合が最も高い。App Service証明書(P-3)とEasy Auth(P-5)が追加の作り込みなしで成立するのはP1だけ</li>
 <li>第1段のゴール「テンプレートから環境がすぐできる」に対し、構成が1系統でテンプレートが最小になる</li>
 <li>相乗り(US-09)がプラン共有で自然に実現し、費用が固定で予算(月2万円級)に収まる</li>
 <li>静的サイトへのSSO(US-07-S4)を動的と同一機構で実現できる</li>
@@ -262,7 +262,7 @@
 <h2>捨てた案とその理由</h2>
 <ul>
 <li><strong>P2(SWA+App Service)</strong>: 証明書・DNS・認証設定が2系統になり、検証コストの増分に見合う利点が静的配信の軽さしかない</li>
-<li><strong>P3(SWA+Container Apps)</strong>: ゼロスケールの費用効率は魅力だが、証明書(P-5)・Easy Auth(P-7)と齟齬。再評価の条件は4つ — 利用が散発的でゼロスケールの節約が効く規模になった/HTTP以外の常駐ワークロードが増えた/アプリ単位の独立スケールが必要になった/コンテナイメージ運用を続けたい。いずれかが顕在化したら見直す(notes/cicd.md)。なおACA自体はランナー(C1)として採用しており、全面不採用ではない</li>
+<li><strong>P3(SWA+Container Apps)</strong>: ゼロスケールの費用効率は魅力だが、証明書(P-3)・Easy Auth(P-5)と齟齬。再評価の条件は4つ — 利用が散発的でゼロスケールの節約が効く規模になった/HTTP以外の常駐ワークロードが増えた/アプリ単位の独立スケールが必要になった/コンテナイメージ運用を続けたい。いずれかが顕在化したら見直す(CI/CDノート)。なおACA自体はランナー(C1)として採用しており、全面不採用ではない</li>
 <li><strong>P4(AppGW集約)</strong>: 装置単体で予算を超える固定費に加え、静的サイトのSSOに作り込みが必要</li>
 <li><strong>P5(全Container Apps)</strong>: P3を採らない以上、選ぶ理由がない</li>
 <li><strong>P6(AKS)・C3(一時パブリック開放)・C4(手動デプロイ)・DB2/R2(自前コンテナ運用)</strong>: 選択肢の節に記載のとおり除外を確定する</li>
@@ -272,7 +272,7 @@
       <a class="page-nav-item" href="../01_要件定義/03_用語集.html"><span class="page-nav-dir">← 前</span><span class="page-nav-title">用語集</span><span class="page-nav-phase">01 要件定義</span></a>
       <a class="page-nav-item page-nav-next" href="0002_認証方式.html"><span class="page-nav-dir">次 →</span><span class="page-nav-title">認証方式の選定(Easy Auth + Microsoft Entra ID)</span><span class="page-nav-phase">02 ADR(設計判断)</span></a>
     </nav>
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="../index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="../index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">

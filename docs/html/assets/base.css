@@ -312,20 +312,42 @@ code .ph,
 .chip-todo{ background:#fef3c7; border-color:#fcd9a5; color:#92400e }
 .chip-todo b{ color:#92400e }
 
-/* ページ内目次 */
+/* ページ内目次（右サイドの追従レール） */
+:root{ --toc-width:14rem; }
+
+/* 目次があるページは .wrap を 3 カラム（左ナビ / 本文 / 目次）にする。
+   幅が足りない画面では目次を隠し、既存の 2 カラムのまま本文を優先する。 */
+@media (min-width:1200px){
+  body.has-page-toc .wrap{
+    grid-template-columns:var(--sidebar-width) minmax(0,1fr) var(--toc-width);
+  }
+  body.has-page-toc.sidebar-collapsed .wrap{
+    grid-template-columns:var(--sidebar-rail) minmax(0,1fr) var(--toc-width);
+  }
+}
+
 .page-toc{
-  margin:0 0 40px; padding:14px 18px;
-  border:1px solid var(--line); border-radius:8px; background:var(--panel);
+  position:sticky; top:0; align-self:start;
+  height:100vh; overflow:auto;
+  padding:48px 16px 40px 22px;
+  border-left:1px solid var(--line); background:var(--bg);
 }
 .page-toc .page-toc-h{
   font-size:11.5px; font-weight:700; letter-spacing:.06em;
-  color:var(--ink-soft); margin:0 0 8px;
+  color:var(--ink-soft); margin:0 0 10px; padding:0 10px;
 }
-.page-toc ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px }
-.page-toc li{ margin:0 }
-.page-toc a{ display:block; padding:3px 8px; border-radius:5px;
-  font-size:12.5px; line-height:1.5; color:var(--ink-soft) }
-.page-toc a:hover{ background:var(--sel); color:var(--ink); text-decoration:none }
+.page-toc ul{ list-style:none; margin:0; padding:0; border-left:1px solid var(--line) }
+.page-toc li{ margin:1px 0 }
+.page-toc a{ display:block; margin-left:-1px; padding:5px 10px;
+  border-left:2px solid transparent;
+  font-size:12px; line-height:1.45; color:var(--ink-soft) }
+.page-toc a:hover{ color:var(--ink); text-decoration:none }
+.page-toc a.is-active{ color:var(--accent-ink); border-left-color:var(--accent); font-weight:500 }
+
+/* 幅が狭い画面では右レールを畳む（本文を全幅に） */
+@media (max-width:1199.98px){
+  .page-toc{ display:none }
+}
 
 /* （例）行の淡色化 */
 .ex-row td{ color:var(--ink-faint) }
@@ -357,10 +379,41 @@ code .ph,
 }
 body.sidebar-collapsed .side-search{ display:none }
 
+/* 番号参照(US / ADR / 前提P) — enhance.js が自動付与 */
+a.ref-code{
+  color:var(--accent-ink);
+  text-decoration:none;
+  border-bottom:1px dotted var(--accent-line);
+  font-variant-numeric:tabular-nums;
+}
+a.ref-code:hover{ border-bottom-color:var(--accent); text-decoration:none; background:var(--accent-soft) }
+/* 用語・関連文書へのピンポイント参照(アイコンリンク) */
+a.ref-icon{
+
+  display:inline-flex; align-items:center; justify-content:center;
+  width:1.15em; height:1.15em; margin:0 .12em;
+  border-radius:999px; border:1px solid var(--accent-line);
+  background:var(--accent-soft); color:var(--accent-ink);
+  font-size:11px; font-weight:700; line-height:1;
+  text-decoration:none; vertical-align:middle;
+}
+a.ref-icon:hover{ background:var(--accent); color:#fff; border-color:var(--accent); text-decoration:none }
+a.ref-icon--doc{ border-radius:4px; font-weight:500 }
+/* 用語集の行アンカー / 前提・US のピンポイントジャンプ */
+.prose table tr[id],
+.prose [id^="us-"],
+.prose [id^="p-"]{ scroll-margin-top:5rem }
+.prose table tr:target td{ background:var(--accent-soft) }
+.prose table tr:target td:first-child{ box-shadow:inset 3px 0 0 var(--accent) }
+.prose li:target,
+.prose h3:target,
+.prose p:target{ background:var(--accent-soft); border-radius:4px; outline:2px solid var(--accent-line) }
+
 /* 印刷時：図表の分断を避け、画面専用の補助 UI は隠す */
 @media print{
   figure.diagram,
   .prose .tblwrap{ page-break-inside:avoid }
   .page-toc,
   .side-search{ display:none }
+  a.ref-icon{ display:none }
 }

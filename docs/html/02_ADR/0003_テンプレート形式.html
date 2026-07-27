@@ -48,7 +48,7 @@
         </ol>
       </div>
     </nav>
-    <div class="side-meta">全 11 文書 + インデックス<br>正本: Markdown(docs/)</div>
+    <div class="side-meta">全 11 文書 + インデックス<br>正本: HTML(docs/html/)</div>
   </aside>
   <main>
     <div class="hero">
@@ -57,9 +57,9 @@
       <p class="lede">環境の記述形式がテンプレートの再現性と保守性を決めるため、Bicep・Terraform・手順書方式を比較しBicepを採用する。</p>
     </div>
     <div class="prose">
-<p>状態: 決定済み<br>日付: 2026-07-05<br>関連: 0001-select-hosting-pattern.md(P1)、02_requirements.md(前提P-6・合格ライン)</p>
+<p>状態: 決定済み<br>日付: 2026-07-05<br>関連: 0001_環境パターン選定.html(P1)、02_要件定義.html(前提P-4・合格ライン)</p>
 <h2>背景</h2>
-<p>検証の成果物は「テンプレートから環境一式を短時間で用意できる」こと(前提P-6、合格ライン1件1時間以内(仮))。環境を何で記述するかがテンプレートの再現性と保守性を決める。形式の指定はなく、起案者から選定を一任された。</p>
+<p>検証の成果物は「テンプレートから環境一式を短時間で用意できる」こと(前提P-4、合格ライン1件1時間以内(仮))。環境を何で記述するかがテンプレートの再現性と保守性を決める。形式の指定はなく、起案者から選定を一任された。</p>
 <h2>選択肢</h2>
 <ul>
 <li>案1: Bicep — Azure純正のIaC。ARMテンプレートの簡潔な記法で、状態ファイルの管理が不要</li>
@@ -67,7 +67,7 @@
 <li>案3: azコマンドの手順書 — 逐次実行の手順書。学習は最小だが、再現性が実行順と手作業に依存する</li>
 </ul>
 <h2>決定</h2>
-<p>案1(Bicep)を採用する。テンプレート=Bicepファイル一式+パラメータ+手順書(README)とし、ランナー(notes/cicd.md)から <code>az deployment</code> で実行できる形にする。</p>
+<p>案1(Bicep)を採用する。テンプレート=Bicepファイル一式+パラメータ+手順書(README)とし、ランナー(CI/CDノート)から <code>az deployment</code> で実行できる形にする。</p>
 <h2>理由</h2>
 <ul>
 <li>Azure専用の本件でマルチクラウド対応の価値がなく、Terraformのstate管理という新しい運用を持ち込まずに済む</li>
@@ -79,14 +79,14 @@
 <h2>捨てた案とその理由</h2>
 <ul>
 <li>案2(Terraform): 技術としては同等以上だが、state管理の運用が増える。会社標準がTerraformに定まった場合に再評価する</li>
-<li>案3(手順書方式): 検証初日の学習用途には使えるが、成果物(P-6)に求める再現性を満たさない</li>
+<li>案3(手順書方式): 検証初日の学習用途には使えるが、成果物(P-4)に求める再現性を満たさない</li>
 </ul>
     </div>
     <nav class="page-nav">
       <a class="page-nav-item" href="0002_認証方式.html"><span class="page-nav-dir">← 前</span><span class="page-nav-title">認証方式の選定(Easy Auth + Microsoft Entra ID)</span><span class="page-nav-phase">02 ADR(設計判断)</span></a>
       <a class="page-nav-item page-nav-next" href="../03_解説ノート/01_AppServiceプラン.html"><span class="page-nav-dir">次 →</span><span class="page-nav-title">App Serviceプランの考え方</span><span class="page-nav-phase">03 解説ノート</span></a>
     </nav>
-    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は Markdown(docs/) · <a href="../index.html">インデックス</a></div>
+    <div class="foot">Azureアプリ公開基盤(検証フェーズ) · 正本は HTML(docs/html/) · <a href="../index.html">インデックス</a></div>
   </main>
 </div>
 <dialog class="zoom-dlg" id="zoomDlg">
